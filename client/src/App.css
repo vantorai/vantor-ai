@@ -1,0 +1,264 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #09090d;
+  color: #ffffff;
+}
+
+button, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: #09090d;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: #111116;
+  border-right: 1px solid #25252e;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  font-size: 23px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.sub {
+  color: #777786;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 8px;
+}
+
+.new-chat {
+  margin-top: 40px;
+  padding: 14px;
+  border: 1px solid #7655e9;
+  border-radius: 10px;
+  color: white;
+  background: #392477;
+}
+
+.menu {
+  margin-top: 45px;
+}
+
+.menu p {
+  color: #777786;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 10px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  color: #b8b8c5;
+  background: transparent;
+}
+
+.menu button:hover {
+  background: #252033;
+  color: white;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid #292932;
+}
+
+.avatar {
+  background: #7049d8;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.profile strong,
+.profile small {
+  display: block;
+  font-size: 11px;
+}
+
+.profile small {
+  margin-top: 5px;
+  color: #858592;
+}
+
+.main {
+  flex: 1;
+  padding: 30px 6%;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  color: #9999aa;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.online {
+  color: #65dba0;
+}
+
+.welcome {
+  width: 100%;
+  max-width: 750px;
+  margin: auto;
+  text-align: center;
+  padding: 70px 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 9px 15px;
+  color: #b89bff;
+  background: #211738;
+  border-radius: 20px;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.welcome h1 {
+  margin-top: 28px;
+  font-size: clamp(30px, 5vw, 48px);
+  letter-spacing: -2px;
+}
+
+.welcome > p {
+  color: #9999aa;
+  line-height: 1.9;
+}
+
+.chat {
+  margin-top: 45px;
+  padding: 15px;
+  background: #17171f;
+  border: 1px solid #393044;
+  border-radius: 15px;
+  display: flex;
+  gap: 12px;
+}
+
+.chat textarea {
+  flex: 1;
+  min-width: 0;
+  height: 85px;
+  resize: vertical;
+  color: white;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.chat button {
+  align-self: flex-end;
+  padding: 12px 20px;
+  color: white;
+  background: #7049d8;
+  border: 0;
+  border-radius: 9px;
+}
+
+.chat button:hover {
+  background: #8964ed;
+}
+
+.suggestions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.suggestions button {
+  padding: 10px 15px;
+  border: 1px solid #30303b;
+  background: #14141a;
+  color: #bdbdca;
+  border-radius: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #666675;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 20px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 75px;
+    padding: 20px 8px;
+  }
+
+  .sidebar h2 {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .sub,
+  .menu p,
+  .profile strong,
+  .profile small {
+    display: none;
+  }
+
+  .menu button {
+    font-size: 0;
+    text-align: center;
+  }
+
+  .new-chat {
+    font-size: 10px;
+    padding: 10px 2px;
+  }
+
+  .main {
+    padding: 22px 15px;
+  }
+
+  .welcome {
+    padding: 50px 0;
+  }
+
+  .chat {
+    flex-direction: column;
+  }
+
+  .chat button {
+    align-self: flex-end;
+  }
+}
