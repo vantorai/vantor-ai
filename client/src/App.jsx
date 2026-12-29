@@ -19,6 +19,7 @@ function App() {
     readStorage("vantor_chats")
   );
   const [loading, setLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem("vantor_messages", JSON.stringify(messages));
@@ -48,11 +49,13 @@ function App() {
 
     setMessages([]);
     setMessage("");
+    setSidebarOpen(false);
   }
 
   function openChat(chat) {
     setMessages(chat.messages);
     setMessage("");
+    setSidebarOpen(false);
   }
 
   async function sendMessage() {
@@ -64,24 +67,28 @@ function App() {
       ...prev,
       { role: "user", content: userMessage }
     ]);
+
     setMessage("");
     setLoading(true);
 
     try {
-      // 배포 후에는 현재 사이트의 서버로 자동 연결
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ message: userMessage })
+        body: JSON.stringify({
+          message: userMessage
+        })
       });
 
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.reply || data.error || "서버 요청에 실패했습니다."
+          data.reply ||
+          data.error ||
+          "서버 요청에 실패했습니다."
         );
       }
 
@@ -91,7 +98,10 @@ function App() {
 
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: data.reply }
+        {
+          role: "assistant",
+          content: data.reply
+        }
       ]);
     } catch (error) {
       setMessages((prev) => [
@@ -107,50 +117,96 @@ function App() {
   }
 
   const quickActions = [
-    ["📊 데이터 분석", "다음 업무를 분석해줘: "],
-    ["📝 보고서 작성", "다음 내용을 보고서로 작성해줘: "],
-    ["💼 사업 전략", "다음 사업의 전략을 수립해줘: "],
-    ["✉️ 이메일 작성", "다음 내용을 이메일로 작성해줘: "],
-    ["⚙️ 업무 자동화", "다음 업무의 자동화 방법을 설계해줘: "]
+    ["📊", "데이터 분석", "다음 업무를 분석해줘: "],
+    ["📝", "보고서 작성", "다음 내용을 보고서로 작성해줘: "],
+    ["💼", "사업 전략", "다음 사업의 전략을 수립해줘: "],
+    ["✉️", "이메일 작성", "다음 내용을 이메일로 작성해줘: "],
+    ["⚙️", "업무 자동화", "다음 업무의 자동화 방법을 설계해줘: "]
   ];
 
   return (
     <div className="app">
-      <aside className="sidebar">
-        <h2>VANTOR AI</h2>
-        <p className="sub">YOUR AI WORKSPACE</p>
+
+      {sidebarOpen && (
+        <button
+          className="sidebar-overlay"
+          aria-label="메뉴 닫기"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+
+        <div className="brand">
+          <div className="brand-mark">V</div>
+          <div>
+            <h2>VANTOR AI</h2>
+            <p>INTELLIGENT WORKSPACE</p>
+          </div>
+          <button
+            className="mobile-close"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="메뉴 닫기"
+          >
+            ×
+          </button>
+        </div>
 
         <button className="new-chat" onClick={startNewChat}>
-          + 새 대화
+          <span>＋</span> 새 대화
         </button>
 
         <div className="menu">
-          <p>WORKSPACE</p>
-          <button>✦ AI 어시스턴트</button>
-          <button onClick={() => setMessage("보고서를 작성해줘: ")}>
+          <p className="section-label">WORKSPACE</p>
+
+          <button className="menu-active" onClick={() => setSidebarOpen(false)}>
+            ✦ AI 어시스턴트
+          </button>
+
+          <button onClick={() => {
+            setMessage("다음 내용을 보고서로 작성해줘: ");
+            setSidebarOpen(false);
+          }}>
             ▤ 문서 작성
           </button>
-          <button onClick={() => setMessage("데이터를 분석해줘: ")}>
+
+          <button onClick={() => {
+            setMessage("다음 데이터를 분석해줘: ");
+            setSidebarOpen(false);
+          }}>
             ▥ 데이터 분석
           </button>
-          <button onClick={() => setMessage("업무 계획을 만들어줘: ")}>
+
+          <button onClick={() => {
+            setMessage("업무 계획을 만들어줘: ");
+            setSidebarOpen(false);
+          }}>
             ◉ 업무 관리
           </button>
-          <button onClick={() => setMessage("업무 자동화를 설계해줘: ")}>
+
+          <button onClick={() => {
+            setMessage("업무 자동화를 설계해줘: ");
+            setSidebarOpen(false);
+          }}>
             ↗ 자동화
           </button>
         </div>
 
         <div className="chat-history">
-          <p>CHAT HISTORY</p>
-          {savedChats.map((chat) => (
-            <button
-              key={chat.id}
-              onClick={() => openChat(chat)}
-            >
-              💬 {chat.title}
-            </button>
-          ))}
+          <p className="section-label">CHAT HISTORY</p>
+
+          {savedChats.length === 0 ? (
+            <p className="history-empty">아직 저장된 대화가 없습니다.</p>
+          ) : (
+            savedChats.map((chat) => (
+              <button
+                key={chat.id}
+                onClick={() => openChat(chat)}
+              >
+                💬 {chat.title}
+              </button>
+            ))
+          )}
         </div>
 
         <div className="profile">
@@ -163,40 +219,79 @@ function App() {
       </aside>
 
       <main className="main">
-        <header>
-          VANTOR AI / WORKSPACE
-          <span>● SYSTEM ONLINE</span>
+
+        <header className="topbar">
+          <button
+            className="mobile-menu"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="메뉴 열기"
+          >
+            ☰
+          </button>
+
+          <div className="topbar-title">
+            VANTOR AI <span>/ WORKSPACE</span>
+          </div>
+
+          <div className="system-status">
+            <span className="status-dot" />
+            SYSTEM ONLINE
+          </div>
         </header>
 
         <section className="workspace">
+
           <div className="welcome">
-            <span>INTELLIGENT WORKSPACE</span>
+            <span className="eyebrow">INTELLIGENT WORKSPACE</span>
+
             <h1>무엇을 도와드릴까요?</h1>
+
             <p>업무를 더 간단하게. 가능성을 더 크게.</p>
           </div>
 
           <div className="chat">
+
             {messages.length === 0 && (
-              <p className="empty-chat">
-                VANTOR AI에게 무엇이든 질문하세요.
-              </p>
+              <div className="empty-chat">
+                <div className="empty-icon">✦</div>
+                <h3>무엇이든 시작해 보세요.</h3>
+                <p>VANTOR AI가 업무를 도와드립니다.</p>
+              </div>
             )}
 
             {messages.map((item, index) => (
-              <div className="chat-message" key={index}>
-                <strong>
-                  {item.role === "user" ? "나" : "VANTOR AI"}
-                </strong>
-                <p>{item.content}</p>
+              <div
+                className={`chat-message ${item.role}`}
+                key={index}
+              >
+                <div className="message-avatar">
+                  {item.role === "user" ? "나" : "V"}
+                </div>
+
+                <div className="message-content">
+                  <strong>
+                    {item.role === "user" ? "나" : "VANTOR AI"}
+                  </strong>
+                  <p>{item.content}</p>
+                </div>
               </div>
             ))}
 
             {loading && (
-              <p>VANTOR AI가 답변을 작성하고 있습니다...</p>
+              <div className="loading-message">
+                <div className="loading-dots">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                VANTOR AI가 답변을 작성하고 있습니다.
+              </div>
             )}
+
           </div>
 
-          <div className="input-area">
+          <div className="composer">
+
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -212,31 +307,41 @@ function App() {
               }}
               placeholder="VANTOR AI에게 업무를 요청하세요..."
               disabled={loading}
+              rows={2}
             />
 
             <button
+              className="send-button"
               onClick={sendMessage}
               disabled={loading || !message.trim()}
             >
               {loading ? "처리 중..." : "보내기 ↑"}
             </button>
+
+            <div className="composer-hint">
+              Enter로 전송 · Shift + Enter로 줄바꿈
+            </div>
+
           </div>
 
           <div className="quick-actions">
-            {quickActions.map(([label, prompt]) => (
+            {quickActions.map(([icon, label, prompt]) => (
               <button
                 key={label}
                 onClick={() => setMessage(prompt)}
               >
+                <span>{icon}</span>
                 {label}
               </button>
             ))}
           </div>
+
         </section>
 
         <footer>
           VANTOR AI © 2026 · BUILT FOR BETTER WORK
         </footer>
+
       </main>
     </div>
   );

@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
@@ -13,7 +12,9 @@ app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+  ? new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY
+    })
   : null;
 
 const INSTRUCTIONS = `
@@ -82,10 +83,10 @@ app.post("/api/chat", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("VANTOR AI 오류:", error.message);
+    console.error("VANTOR AI 오류:", error);
 
-    return res.status(500).json({
-      reply: "AI 응답에 실패했습니다. 서버 로그를 확인해주세요."
+    return res.status(error.status || 500).json({
+      reply: error.message || "AI 요청에 실패했습니다."
     });
   }
 });
