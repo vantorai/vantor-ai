@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const OpenAI = require("openai");
@@ -8,15 +9,19 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DIST_PATH = path.join(__dirname, "client", "dist");
 
+// Middleware
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
-const client = process.env.OPENAI_API_KEY
+// DeepSeek API
+const client = process.env.DEEPSEEK_API_KEY
   ? new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      baseURL: "https://api.deepseek.com"
     })
   : null;
 
+// VANTOR AI Instructions
 const INSTRUCTIONS = `
 너는 VANTOR AI다.
 개인과 기업의 업무를 돕는 전문 AI 비서다.
@@ -40,14 +45,16 @@ const INSTRUCTIONS = `
 AI Business Assistant
 `;
 
+// Health Check
 app.get("/health", (req, res) => {
   res.json({
     name: "VANTOR AI",
     status: "online",
-    version: "2.1.0"
+    version: "3.0.0"
   });
 });
 
+// AI Chat API
 app.post("/api/chat", async (req, res) => {
   try {
     const message = req.body?.message;
@@ -60,12 +67,12 @@ app.post("/api/chat", async (req, res) => {
 
     if (!client) {
       return res.status(503).json({
-        reply: "서버 API 설정을 확인해주세요."
+        reply: "DeepSeek API 키가 설정되지 않았습니다."
       });
     }
 
     const response = await client.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-6.3-astra",
+      model: process.env.DEEPSEEK_MODEL || "deepseek-flash",
       instructions: INSTRUCTIONS,
       input: message.trim()
     });
@@ -83,22 +90,25 @@ app.post("/api/chat", async (req, res) => {
     });
 
   } catch (error) {
-    console.error("VANTOR AI 오류:", error);
+    console.error("VANTOR AI 오류:", {
+      status: error.status,
+      message: error.message
+    });
 
     return res.status(error.status || 500).json({
-      reply: error.message || "AI 요청에 실패했습니다."
+      reply: "AI 요청에 실패했습니다. 서버 로그를 확인해주세요."
     });
   }
 });
 
-// React 빌드 파일 제공
+// React Build Files
 app.use(express.static(DIST_PATH));
 
-// 웹사이트 첫 화면 및 새로고침 지원
 app.get(/.*/, (req, res) => {
   res.sendFile(path.join(DIST_PATH, "index.html"));
 });
 
+// Start Server
 app.listen(PORT, () => {
   console.log(`VANTOR AI running on port ${PORT}`);
 });
